@@ -1,55 +1,53 @@
-let = $accordion = document.getElementById("accordion");
+const accordion = document.getElementById("accordion");
 
-let ciaData = null;
+async function loadArticles() {
+  try {
+    const response = await fetch("./cia.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-//"https://app.scrapinghub.com/api/v2/datasets/kdybI1E79Ww/download?format=json"
-fetch(
-  "https://app.zyte.com/api/v2/datasets/ZHnQdZOu9kp/download?format=json"
-)
-  .then((response) => {
-    return response.json();
-  })
-  .then((data) => {
-    // Work with JSON data here
-    ciaData = data;
-    cards = ciaData.map(
-      (x, idx) => `
-    <div class="card">
-    <div class="card-header bg-dark" id="heading${idx}">
+    const articles = await response.json();
+    const cards = articles.map(createCard);
+    accordion.replaceChildren(...cards);
+  } catch (error) {
+    const message = document.createElement("p");
+    message.setAttribute("role", "alert");
+    message.textContent = "No se pudieron cargar los artículos. Intenta recargar la página.";
+    accordion.replaceChildren(message);
+  }
+}
+
+function createCard(article, index) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-header bg-dark" id="heading${index}">
       <h2 class="mb-0">
-        <button
-          class="btn btn-outline-light"
-          type="button"
-          data-toggle="collapse"
-          data-target="#collapse${idx}"
-          aria-expanded="true"
-          aria-controls="collapse${idx}"
-        >
-          ${x.title}
-        </button>
+        <button class="btn btn-outline-light" type="button" data-toggle="collapse"
+          data-target="#collapse${index}" aria-expanded="false" aria-controls="collapse${index}"></button>
       </h2>
     </div>
-
-    <div
-      id="collapse${idx}"
-      class="collapse"
-      aria-labelledby="heading${idx}"
-      data-parent="#accordion"
-    >
+    <div id="collapse${index}" class="collapse" aria-labelledby="heading${index}" data-parent="#accordion">
       <div class="card-body">
-        ${x.body}
-        <br>
-        <br>
-        <a href=${x.url} target="_blank">Ver más</a>
+        <p></p>
+        <a target="_blank" rel="noopener noreferrer" hidden>Ver más</a>
       </div>
-    </div>
-  </div>
-    `
-    );
-    for (i = 0; i < cards.length; i++) {
-      $accordion.innerHTML += cards[i];
+    </div>`;
+
+  card.querySelector("button").textContent = article.title;
+  card.querySelector("p").textContent = article.body;
+
+  const link = card.querySelector("a");
+  try {
+    const url = new URL(article.url);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      link.href = url.href;
+      link.hidden = false;
     }
-  })
-  .catch((err) => {
-    // Do something for an error here
-  });
+  } catch {
+    // The article can still be read when its source URL is invalid.
+  }
+
+  return card;
+}
+
+loadArticles();

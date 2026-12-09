@@ -2,6 +2,16 @@
 
 A small static website from a Platzi course. The homepage introduces the project, and the article viewer displays 23 bundled records in expandable Bootstrap cards.
 
+## Preview
+
+### Homepage
+
+![Platzi Intelligence Agency homepage with a link to the article collection](docs/screenshots/homepage.png)
+
+### Article viewer
+
+![Expanded article with its summary and source link, alongside the local HTTP server](docs/screenshots/expanded-article.png)
+
 ## Run locally
 
 From the repository root in PowerShell, start a local HTTP server with Python.
